@@ -34,3 +34,6 @@ Thumbs.db
 
 # Executable files
 toolbox.exe
+
+# Node modules
+node_modules/
