@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "mcp-server-chart": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@antv/mcp-server-chart"
+      ],
+      "env": {
+        "SERVICE_ID": "migrationdb-charts",
+        "DISABLED_TOOLS": ""
+      }
+    },
+    "postgres": {
+      "command": "./toolbox.exe",
+      "args": [
+        "--prebuilt",
+        "postgres",
+        "--stdio"
+      ],
+      "env": {
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5432",
+        "POSTGRES_DATABASE": "migrationdb",
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "postgres123"
+      }
+    }
+  }
+} 

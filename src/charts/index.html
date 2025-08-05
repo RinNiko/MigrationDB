@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>MigrationDB Local Charts</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            width: 100vw !important;
+            max-width: none !important;
+            margin: 0 !important;
+            background: white;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            min-height: 100vh !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin: 0 0 30px 0;
+            padding: 30px 30px 0 30px;
+        }
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 0 30px 30px 30px;
+        }
+        .chart-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            padding: 20px 30px;
+        }
+        .chart-item {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 30px;
+            background: #f9f9f9;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+        .chart-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .chart-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        .chart-item p {
+            margin: 8px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .chart-preview {
+            margin: 15px 0;
+            text-align: center;
+        }
+        .chart-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        .chart-preview img:hover {
+            transform: scale(1.02);
+        }
+        .chart-details {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .chart-details p {
+            margin: 5px 0;
+            font-size: 0.85em;
+        }
+        .new-chart-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .no-charts {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1em;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .stats {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 0 30px 20px 30px;
+            font-size: 0.9em;
+        }
+        .stats p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 MigrationDB Local Chart Server</h1>
+        
+        <div class="info">
+            <h3>🚀 Local Chart Storage</h3>
+            <p>This server stores all generated charts locally in the <code>./charts</code> directory.</p>
+            <p><strong>Access URLs:</strong></p>
+            <ul>
+                <li>Chart Server: <code>http://localhost:1122</code></li>
+                <li>Web Interface: <code>http://localhost:8080</code></li>
+                <li>Charts Directory: <code>http://localhost:8080/charts/</code></li>
+            </ul>
+        </div>
+
+        <div class="stats" id="chartStats">
+            <p>📊 Loading chart statistics...</p>
+        </div>
+
+        <div class="chart-list" id="chartList">
+            <div class="loading">🔄 Loading charts...</div>
+        </div>
+    </div>
+
+    <script>
+        // Global chart registry
+        let chartRegistry = { charts: [] };
+
+        // Function to load charts from JSON registry
+        async function loadChartsFromRegistry() {
+            try {
+                const response = await fetch('/charts/charts-registry.json');
+                if (!response.ok) {
+                    throw new Error('Failed to load charts registry');
+                }
+                const data = await response.json();
+                chartRegistry = data;
+                renderCharts();
+                updateStats();
+            } catch (error) {
+                console.error('Error loading charts:', error);
+                document.getElementById('chartList').innerHTML = 
+                    '<div class="error">❌ Error loading charts. Please check if the server is running.</div>';
+            }
+        }
+
+        // Function to render charts
+        function renderCharts() {
+            const chartList = document.getElementById('chartList');
+            chartList.innerHTML = '';
+
+            if (chartRegistry.charts.length === 0) {
+                chartList.innerHTML = '<div class="no-charts">📊 No charts generated yet. Generate your first chart!</div>';
+                return;
+            }
+
+            chartRegistry.charts.forEach((chart, index) => {
+                const chartElement = document.createElement('div');
+                chartElement.className = 'chart-item';
+                chartElement.innerHTML = `
+                    ${index === chartRegistry.charts.length - 1 ? '<div class="new-chart-indicator">NEW</div>' : ''}
+                    <h3>${chart.title}</h3>
+                    <p><strong>Generated:</strong> <span>${chart.generated}</span></p>
+                    <p><strong>Type:</strong> ${chart.type}</p>
+                    <p><strong>Category:</strong> ${chart.category || 'General'}</p>
+                    <p><strong>Data Source:</strong> ${chart.description}</p>
+                    <div class="chart-preview">
+                        <img src="${chart.url}" 
+                             alt="${chart.title}" 
+                             style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div style="display:none; padding: 20px; text-align: center; color: #666;">
+                            <p>📊 Chart image not available</p>
+                            <p><strong>Chart URL:</strong> <a href="${chart.url}" target="_blank">${chart.url}</a></p>
+                        </div>
+                    </div>
+                    <div class="chart-details">
+                        <p><strong>Data Points:</strong> ${chart.dataPoints}</p>
+                        <p><strong>Insights:</strong> ${chart.insights}</p>
+                    </div>
+                `;
+                chartList.appendChild(chartElement);
+            });
+        }
+
+        // Function to update statistics
+        function updateStats() {
+            const statsElement = document.getElementById('chartStats');
+            if (statsElement && chartRegistry.totalCharts !== undefined) {
+                statsElement.innerHTML = `
+                    <p><strong>Total Charts:</strong> ${chartRegistry.totalCharts}</p>
+                    <p><strong>Last Updated:</strong> ${chartRegistry.lastUpdated}</p>
+                `;
+            }
+        }
+
+        // Function to add new chart to registry
+        async function addNewChartToRegistry(chartData) {
+            try {
+                const response = await fetch('/charts/add-chart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(chartData)
+                });
+                
+                if (response.ok) {
+                    // Reload charts after adding
+                    await loadChartsFromRegistry();
+                    return true;
+                } else {
+                    console.error('Failed to add chart to registry');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Error adding chart:', error);
+                return false;
+            }
+        }
+
+        // Auto-refresh functionality
+        function checkForNewCharts() {
+            loadChartsFromRegistry();
+        }
+
+        // Initialize
+        loadChartsFromRegistry();
+        
+        // Check for new charts every 30 seconds
+        setInterval(checkForNewCharts, 30000);
+
+        // Expose functions globally for external use
+        window.addNewChartToRegistry = addNewChartToRegistry;
+        window.loadChartsFromRegistry = loadChartsFromRegistry;
+    </script>
+</body>
+</html> 

@@ -1,0 +1,24 @@
+FROM node:18-alpine
+
+# Install dependencies
+RUN apk add --no-cache git
+
+# Create app directory
+WORKDIR /app
+
+# Install MCP Server Chart globally
+RUN npm install -g @antv/mcp-server-chart
+
+# Create directories for charts
+RUN mkdir -p /app/charts /app/config
+
+# Expose ports
+EXPOSE 1122 1123
+
+# Set environment variables
+ENV VIS_REQUEST_SERVER=http://localhost:1122/mcp
+ENV SERVICE_ID=migrationdb-charts
+ENV DISABLED_TOOLS=
+
+# Start the MCP server
+CMD ["mcp-server-chart", "--transport", "streamable", "--port", "1122"] 

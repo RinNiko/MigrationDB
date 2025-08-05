@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test - MigrationDB</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 20px;
+        }
+        .test-section {
+            background: #2d2d2d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #404040;
+        }
+        .success {
+            color: #4caf50;
+        }
+        .error {
+            color: #f44336;
+        }
+        .info {
+            color: #2196f3;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        canvas {
+            max-width: 100%;
+            height: 300px !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Chart.js Library Test</h2>
+        <div id="chartJsStatus"></div>
+        <div id="chartJsTest"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. API Connection Test</h2>
+        <button onclick="testAPI()">Test API Connection</button>
+        <div id="apiStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Dashboard Components Test</h2>
+        <button onclick="testDashboardComponents()">Test Dashboard Components</button>
+        <div id="dashboardStatus"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Chart Generation Test</h2>
+        <button onclick="testChartGeneration()">Test Chart Generation</button>
+        <div id="chartStatus"></div>
+        <canvas id="testChart"></canvas>
+    </div>
+
+    <script>
+        // Test Chart.js availability
+        function testChartJs() {
+            const statusDiv = document.getElementById('chartJsStatus');
+            const testDiv = document.getElementById('chartJsTest');
+            
+            if (typeof Chart !== 'undefined') {
+                statusDiv.innerHTML = '<div class="success">✅ Chart.js loaded successfully!</div>';
+                
+                // Create a test chart
+                const ctx = document.getElementById('testChart');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Test 1', 'Test 2', 'Test 3'],
+                        datasets: [{
+                            data: [30, 40, 30],
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb'],
+                            borderWidth: 2,
+                            borderColor: '#2d2d2d'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Test Chart',
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                });
+                
+                testDiv.innerHTML = '<div class="success">✅ Test chart created successfully!</div>';
+            } else {
+                statusDiv.innerHTML = '<div class="error">❌ Chart.js failed to load!</div>';
+                testDiv.innerHTML = '<div class="error">❌ Cannot create test chart</div>';
+            }
+        }
+        
+        // Test API connection
+        async function testAPI() {
+            const statusDiv = document.getElementById('apiStatus');
+            statusDiv.innerHTML = '<div class="info">Testing API connection...</div>';
+            
+            try {
+                const response = await fetch('/api/tables');
+                if (response.ok) {
+                    const tables = await response.json();
+                    statusDiv.innerHTML = `<div class="success">✅ API connection successful! Found ${tables.length} tables</div>`;
+                } else {
+                    statusDiv.innerHTML = '<div class="error">❌ API connection failed</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="error">❌ API error: ${error.message}</div>`;
+            }
+        }
+        
+        // Test dashboard components
+        function testDashboardComponents() {
+            const statusDiv = document.getElementById('dashboardStatus');
+            
+            // Check if dashboard elements exist in the main app
+            const dashboardBtn = document.querySelector('#dashboardBtn');
+            const dashboardView = document.querySelector('#dashboardView');
+            
+            let status = '';
+            if (dashboardBtn) {
+                status += '<div class="success">✅ Dashboard button found</div>';
+            } else {
+                status += '<div class="error">❌ Dashboard button not found</div>';
+            }
+            
+            if (dashboardView) {
+                status += '<div class="success">✅ Dashboard view found</div>';
+            } else {
+                status += '<div class="error">❌ Dashboard view not found</div>';
+            }
+            
+            statusDiv.innerHTML = status;
+        }
+        
+        // Test chart generation
+        async function testChartGeneration() {
+            const statusDiv = document.getElementById('chartStatus');
+            statusDiv.innerHTML = '<div class="info">Testing chart generation...</div>';
+            
+            try {
+                // Test with sample data
+                const sampleData = {
+                    labels: ['Category A', 'Category B', 'Category C'],
+                    datasets: [{
+                        label: 'Sample Data',
+                        data: [65, 59, 80],
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb'],
+                        borderWidth: 1,
+                        borderColor: '#2d2d2d'
+                    }]
+                };
+                
+                const ctx = document.getElementById('testChart');
+                const chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: sampleData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Sample Chart Generation Test',
+                                color: '#ffffff'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: '#404040'
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: '#404040'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                statusDiv.innerHTML = '<div class="success">✅ Chart generation successful!</div>';
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="error">❌ Chart generation failed: ${error.message}</div>`;
+            }
+        }
+        
+        // Run initial tests
+        window.onload = function() {
+            testChartJs();
+            testAPI();
+            testDashboardComponents();
+        };
+    </script>
+</body>
+</html> 

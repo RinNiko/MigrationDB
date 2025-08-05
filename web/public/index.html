@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MigrationDB - Database Viewer & Analytics</title>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="icon icon-database"></i> MigrationDB Viewer & Analytics</h1>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn btn-primary">
+                        <i class="icon icon-refresh"></i> Refresh
+                    </button>
+                    <button id="queryBtn" class="btn btn-secondary">
+                        <i class="icon icon-code"></i> SQL Query
+                    </button>
+                    <button id="dashboardBtn" class="btn btn-secondary">
+                        <i class="icon icon-chart"></i> Dashboard
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="icon icon-table"></i> Tables</h3>
+                </div>
+                <div class="table-list" id="tableList">
+                    <div class="loading">Loading tables...</div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Welcome Screen -->
+                <div id="welcome" class="welcome-screen">
+                    <div class="welcome-content">
+                        <i class="icon icon-database welcome-icon"></i>
+                        <h2>Welcome to MigrationDB Viewer & Analytics</h2>
+                        <p>Select a table from the sidebar to view its data, structure, and analytics.</p>
+                        <div class="welcome-features">
+                            <div class="feature">
+                                <i class="icon icon-table"></i>
+                                <span>Browse Tables</span>
+                            </div>
+                            <div class="feature">
+                                <i class="icon icon-search"></i>
+                                <span>Search Data</span>
+                            </div>
+                            <div class="feature">
+                                <i class="icon icon-chart"></i>
+                                <span>Data Analytics</span>
+                            </div>
+                            <div class="feature">
+                                <i class="icon icon-code"></i>
+                                <span>Run Queries</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div id="tableView" class="table-view" style="display: none;">
+                    <div class="table-header">
+                        <h2 id="tableName"></h2>
+                        <div class="table-actions">
+                            <button id="schemaBtn" class="btn btn-outline">
+                                <i class="icon icon-info"></i> Schema
+                            </button>
+                            <button id="statsBtn" class="btn btn-outline">
+                                <i class="icon icon-chart"></i> Stats
+                            </button>
+                            <button id="exportBtn" class="btn btn-outline">
+                                <i class="icon icon-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table Schema -->
+                    <div id="schemaView" class="schema-view" style="display: none;">
+                        <h3>Table Schema</h3>
+                        <div class="schema-table" id="schemaTable"></div>
+                    </div>
+
+                    <!-- Table Data -->
+                    <div id="dataView" class="data-view">
+                        <div class="data-controls">
+                            <div class="search-box">
+                                <input type="text" id="searchInput" placeholder="Search in table...">
+                                <i class="icon icon-search"></i>
+                            </div>
+                            <div class="page-size-control">
+                                <label for="pageSizeSelect">Show:</label>
+                                <select id="pageSizeSelect">
+                                    <option value="50">50</option>
+                                    <option value="100" selected>100</option>
+                                    <option value="200">200</option>
+                                    <option value="300">300</option>
+                                    <option value="400">400</option>
+                                    <option value="500">500</option>
+                                </select>
+                                <span>records per page</span>
+                            </div>
+                            <div class="pagination-info" id="paginationInfo"></div>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table id="dataTable" class="data-table">
+                                <thead id="tableHeader"></thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination" id="pagination"></div>
+                    </div>
+                </div>
+
+                <!-- Dashboard View -->
+                <div id="dashboardView" class="dashboard-view" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2><i class="icon icon-chart"></i> Data Analytics Dashboard</h2>
+                        <div class="dashboard-controls">
+                            <select id="dashboardTableSelect" class="dashboard-select">
+                                <option value="">Select Table</option>
+                            </select>
+                            <button id="generateChartsBtn" class="btn btn-primary">
+                                <i class="icon icon-chart"></i> Generate Charts
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div class="dashboard-content">
+                        <!-- Chart Controls -->
+                        <div class="chart-controls">
+                            <div class="chart-type-selector">
+                                <label>Chart Type:</label>
+                                <select id="chartTypeSelect">
+                                    <option value="pie">Pie Chart</option>
+                                    <option value="bar">Bar Chart</option>
+                                    <option value="line">Line Chart</option>
+                                    <option value="column">Column Chart</option>
+                                    <option value="scatter">Scatter Plot</option>
+                                    <option value="area">Area Chart</option>
+                                </select>
+                            </div>
+                            <div class="chart-column-selector">
+                                <label>Data Column:</label>
+                                <select id="chartColumnSelect">
+                                    <option value="">Select Column</option>
+                                </select>
+                            </div>
+                            <div class="chart-group-selector">
+                                <label>Group By:</label>
+                                <select id="chartGroupSelect">
+                                    <option value="">Select Group Column</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Charts Container -->
+                        <div class="charts-container">
+                            <div class="chart-grid">
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3>Data Distribution</h3>
+                                        <div class="chart-actions">
+                                            <button class="btn btn-sm btn-outline" onclick="app.exportChart('chart1')">
+                                                <i class="icon icon-download"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="chart1"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3>Trend Analysis</h3>
+                                        <div class="chart-actions">
+                                            <button class="btn btn-sm btn-outline" onclick="app.exportChart('chart2')">
+                                                <i class="icon icon-download"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="chart2"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3>Correlation Analysis</h3>
+                                        <div class="chart-actions">
+                                            <button class="btn btn-sm btn-outline" onclick="app.exportChart('chart3')">
+                                                <i class="icon icon-download"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="chart3"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="chart-card">
+                                    <div class="chart-header">
+                                        <h3>Summary Statistics</h3>
+                                        <div class="chart-actions">
+                                            <button class="btn btn-sm btn-outline" onclick="app.exportChart('chart4')">
+                                                <i class="icon icon-download"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="chart4"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Summary -->
+                        <div class="analytics-summary">
+                            <div class="summary-card">
+                                <h4>Total Records</h4>
+                                <div class="summary-value" id="totalRecords">-</div>
+                            </div>
+                            <div class="summary-card">
+                                <h4>Unique Values</h4>
+                                <div class="summary-value" id="uniqueValues">-</div>
+                            </div>
+                            <div class="summary-card">
+                                <h4>Data Types</h4>
+                                <div class="summary-value" id="dataTypes">-</div>
+                            </div>
+                            <div class="summary-card">
+                                <h4>Null Values</h4>
+                                <div class="summary-value" id="nullValues">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Query Modal -->
+                <div id="queryModal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3><i class="icon icon-code"></i> SQL Query Editor</h3>
+                            <button class="close-btn" id="closeQueryModal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="query-editor">
+                                <textarea id="queryInput" placeholder="Enter your SELECT query here..."></textarea>
+                                <div class="query-actions">
+                                    <button id="executeQuery" class="btn btn-primary">
+                                        <i class="icon icon-arrow-right"></i> Execute
+                                    </button>
+                                    <button id="clearQuery" class="btn btn-outline">
+                                        <i class="icon icon-close"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="queryResults" class="query-results"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Modal -->
+                <div id="statsModal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3><i class="icon icon-chart"></i> Table Statistics</h3>
+                            <button class="close-btn" id="closeStatsModal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="statsContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html> 

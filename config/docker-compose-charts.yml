@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  mcp-server-chart:
+    build:
+      context: ..
+      dockerfile: config/Dockerfile.chart
+    container_name: mcp_chart_server
+    restart: unless-stopped
+    ports:
+      - "1122:1122"
+      - "1123:1123"
+    environment:
+      - VIS_REQUEST_SERVER=http://localhost:1122/mcp
+      - SERVICE_ID=migrationdb-charts
+      - DISABLED_TOOLS=
+    volumes:
+      - ../src/charts:/app/charts
+      - ../config:/app/config
+    networks:
+      - chart_network
+
+  # Web server to serve the charts
+  chart-web:
+    image: nginx:alpine
+    container_name: chart_web_server
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ../src/charts:/usr/share/nginx/html/charts
+      - ../src/charts/index.html:/usr/share/nginx/html/index.html
+      - ../config/chart-web.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - mcp-server-chart
+    networks:
+      - chart_network
+
+volumes:
+  charts_data:
+    driver: local
+
+networks:
+  chart_network:
+    driver: bridge 

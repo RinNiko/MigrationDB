@@ -1,0 +1,333 @@
+sources:
+  migrationdb-postgres:
+    kind: postgres
+    host: 127.0.0.1
+    port: 5432
+    database: migrationdb
+    user: postgres
+    password: postgres123
+
+tools:
+  # Basic database operations
+  list-tables:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: List all tables in the database
+    statement: SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;
+
+  get-table-info:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get detailed information about a specific table including columns and data types
+    parameters:
+      - name: table_name
+        type: string
+        description: The name of the table to get information about
+    statement: |
+      SELECT 
+        column_name,
+        data_type,
+        is_nullable,
+        column_default
+      FROM information_schema.columns 
+      WHERE table_name = $1 AND table_schema = 'public'
+      ORDER BY ordinal_position;
+
+  # User management
+  get-users:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get all users from the users table
+    statement: SELECT * FROM users ORDER BY created_at DESC;
+
+  search-users:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Search users by name or email
+    parameters:
+      - name: search_term
+        type: string
+        description: Search term for name or email
+    statement: SELECT * FROM users WHERE name ILIKE '%' || $1 || '%' OR email ILIKE '%' || $1 || '%' ORDER BY created_at DESC;
+
+  # Product operations
+  get-products:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get all products with their categories
+    statement: |
+      SELECT p.*, c.name as category_name 
+      FROM products p 
+      LEFT JOIN categories c ON p.category_id = c.id 
+      ORDER BY p.created_at DESC;
+
+  search-products:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Search products by name or description
+    parameters:
+      - name: search_term
+        type: string
+        description: Search term for product name or description
+    statement: |
+      SELECT p.*, c.name as category_name 
+      FROM products p 
+      LEFT JOIN categories c ON p.category_id = c.id 
+      WHERE p.name ILIKE '%' || $1 || '%' OR p.description ILIKE '%' || $1 || '%'
+      ORDER BY p.created_at DESC;
+
+  get-product-details:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get detailed information about a specific product including reviews
+    parameters:
+      - name: product_id
+        type: string
+        description: The UUID of the product
+    statement: |
+      SELECT 
+        p.*,
+        c.name as category_name,
+        json_agg(
+          json_build_object(
+            'id', pr.id,
+            'rating', pr.rating,
+            'comment', pr.comment,
+            'created_at', pr.created_at
+          )
+        ) as reviews
+      FROM products p
+      LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN product_reviews pr ON p.id = pr.product_id
+      WHERE p.id = $1
+      GROUP BY p.id, c.name;
+
+  # Customer operations
+  get-customers:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get all customers with their analytics
+    statement: |
+      SELECT 
+        c.*,
+        ca.loyalty_tier,
+        ca.total_spent,
+        ca.order_count
+      FROM customers c
+      LEFT JOIN customer_analytics ca ON c.id = ca.customer_id
+      ORDER BY c.created_at DESC;
+
+  search-customers:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Search customers by name or email
+    parameters:
+      - name: search_term
+        type: string
+        description: Search term for customer name or email
+    statement: |
+      SELECT 
+        c.*,
+        ca.loyalty_tier,
+        ca.total_spent,
+        ca.order_count
+      FROM customers c
+      LEFT JOIN customer_analytics ca ON c.id = ca.customer_id
+      WHERE c.name ILIKE '%' || $1 || '%' OR c.email ILIKE '%' || $1 || '%'
+      ORDER BY c.created_at DESC;
+
+  # Order operations
+  get-orders:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get all orders with customer and product information
+    statement: |
+      SELECT 
+        o.*,
+        c.name as customer_name,
+        c.email as customer_email,
+        json_agg(
+          json_build_object(
+            'product_id', oi.product_id,
+            'product_name', p.name,
+            'quantity', oi.quantity,
+            'unit_price', oi.unit_price,
+            'total_price', oi.total_price
+          )
+        ) as order_items
+      FROM orders o
+      LEFT JOIN customers c ON o.customer_id = c.id
+      LEFT JOIN order_items oi ON o.id = oi.order_id
+      LEFT JOIN products p ON oi.product_id = p.id
+      GROUP BY o.id, c.name, c.email
+      ORDER BY o.created_at DESC;
+
+  get-order-details:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get detailed information about a specific order
+    parameters:
+      - name: order_id
+        type: string
+        description: The UUID of the order
+    statement: |
+      SELECT 
+        o.*,
+        c.name as customer_name,
+        c.email as customer_email,
+        json_agg(
+          json_build_object(
+            'product_id', oi.product_id,
+            'product_name', p.name,
+            'quantity', oi.quantity,
+            'unit_price', oi.unit_price,
+            'total_price', oi.total_price
+          )
+        ) as order_items
+      FROM orders o
+      LEFT JOIN customers c ON o.customer_id = c.id
+      LEFT JOIN order_items oi ON o.id = oi.order_id
+      LEFT JOIN products p ON oi.product_id = p.id
+      WHERE o.id = $1
+      GROUP BY o.id, c.name, c.email;
+
+  # Analytics operations
+  get-product-analytics:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get product analytics including sales, reviews, and inventory
+    statement: |
+      SELECT * FROM product_analytics ORDER BY total_sales DESC;
+
+  get-customer-analytics:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get customer analytics including loyalty tiers and spending patterns
+    statement: |
+      SELECT * FROM customer_analytics ORDER BY total_spent DESC;
+
+  get-order-analytics:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get order analytics including revenue and order patterns
+    statement: |
+      SELECT * FROM order_analytics ORDER BY total_revenue DESC;
+
+  # Advanced functions
+  calculate-loyalty-tier:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Calculate loyalty tier for a customer based on their spending
+    parameters:
+      - name: customer_id
+        type: string
+        description: The UUID of the customer
+    statement: SELECT calculate_loyalty_tier($1);
+
+  get-product-recommendations:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get product recommendations for a customer
+    parameters:
+      - name: customer_id
+        type: string
+        description: The UUID of the customer
+      - name: limit_count
+        type: integer
+        description: Maximum number of recommendations to return
+    statement: SELECT get_product_recommendations($1, $2);
+
+  analyze-customer-behavior:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Analyze customer behavior patterns
+    parameters:
+      - name: customer_id
+        type: string
+        description: The UUID of the customer
+    statement: SELECT analyze_customer_behavior($1);
+
+  # JSON operations
+  search-json-products:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Search products using JSON metadata fields
+    parameters:
+      - name: metadata_key
+        type: string
+        description: The JSON key to search in metadata
+      - name: metadata_value
+        type: string
+        description: The value to search for in the metadata
+    statement: |
+      SELECT * FROM products 
+      WHERE metadata->>$1 ILIKE '%' || $2 || '%'
+      ORDER BY created_at DESC;
+
+  get-customer-preferences:
+    kind: postgres-sql
+    source: migrationdb-postgres
+    description: Get customer preferences from JSON profile data
+    parameters:
+      - name: customer_id
+        type: string
+        description: The UUID of the customer
+    statement: |
+      SELECT 
+        id,
+        name,
+        email,
+        profile->>'preferences' as preferences,
+        profile->>'interests' as interests,
+        profile->>'communication_preferences' as communication_preferences
+      FROM customers 
+      WHERE id = $1;
+
+toolsets:
+  basic-operations:
+    - list-tables
+    - get-table-info
+    - get-users
+    - get-products
+    - get-customers
+    - get-orders
+
+  search-operations:
+    - search-users
+    - search-products
+    - search-customers
+    - search-json-products
+
+  analytics-operations:
+    - get-product-analytics
+    - get-customer-analytics
+    - get-order-analytics
+    - calculate-loyalty-tier
+    - get-product-recommendations
+    - analyze-customer-behavior
+
+  detailed-operations:
+    - get-product-details
+    - get-order-details
+    - get-customer-preferences
+
+  all-tools:
+    - list-tables
+    - get-table-info
+    - get-users
+    - search-users
+    - get-products
+    - search-products
+    - get-product-details
+    - get-customers
+    - search-customers
+    - get-orders
+    - get-order-details
+    - get-product-analytics
+    - get-customer-analytics
+    - get-order-analytics
+    - calculate-loyalty-tier
+    - get-product-recommendations
+    - analyze-customer-behavior
+    - search-json-products
+    - get-customer-preferences 

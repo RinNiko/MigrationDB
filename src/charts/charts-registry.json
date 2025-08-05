@@ -1,0 +1,61 @@
+{
+  "charts": [
+    {
+      "id": "radar-chart-001",
+      "title": "📈 MigrationDB Project Capabilities (Radar Chart)",
+      "type": "Radar Chart - Multi-dimensional assessment",
+      "url": "https://mdn.alipayobjects.com/one_clip/afts/img/eGJhS52D6ygAAAAAS7AAAAgAoEACAQFr/original",
+      "description": "Database Migration, Data Analysis, Chart Generation, Performance, Security, User Experience",
+      "insights": "Chart Generation (95%) and User Experience (92%) are strongest areas",
+      "dataPoints": "6 dimensions with values ranging from 80% to 95%",
+      "generated": "2025-08-05 03:30:00",
+      "category": "Project Assessment"
+    },
+    {
+      "id": "column-chart-001",
+      "title": "📊 MigrationDB Database Analytics Overview (Column Chart)",
+      "type": "Column Chart - Database statistics",
+      "url": "https://mdn.alipayobjects.com/one_clip/afts/img/Hr-tR4vWTnkAAAAASKAAAAgAoEACAQFr/original",
+      "description": "PostgreSQL database tables",
+      "insights": "Active products, customer status, order processing, review ratings",
+      "dataPoints": "products, orders, customers, reviews, analytics_events, inventory_transactions",
+      "generated": "2025-08-05 03:31:00",
+      "category": "Database Analytics"
+    },
+    {
+      "id": "column-chart-002",
+      "title": "📈 MigrationDB Key Business Metrics (Column Chart)",
+      "type": "Column Chart - Business KPIs",
+      "url": "https://mdn.alipayobjects.com/one_clip/afts/img/6LajR5ooZWkAAAAASDAAAAgAoEACAQFr/original",
+      "description": "High-level business metrics",
+      "insights": "Small but active e-commerce operation with good engagement",
+      "dataPoints": "Active Products (4), Active Customers (2), Total Orders (2), Reviews (2), Analytics Events (3), Inventory Transactions (4)",
+      "generated": "2025-08-05 03:32:00",
+      "category": "Business Metrics"
+    },
+    {
+      "id": "pie-chart-001",
+      "title": "📊 MigrationDB Database Data Distribution",
+      "type": "Pie Chart - Database statistics",
+      "url": "https://mdn.alipayobjects.com/one_clip/afts/img/sDikSIeks5QAAAAAVAAAAAgAoEACAQFr/original",
+      "description": "Distribution of records across all database tables",
+      "insights": "Categories dominate (23%), Products and Inventory equal (10% each), Analytics/Config/Migrations/Users balanced (8% each)",
+      "dataPoints": "12 tables with 39 total records",
+      "generated": "2025-08-05 03:40:00",
+      "category": "Database Analytics"
+    },
+    {
+      "id": "pie-chart-002",
+      "title": "📊 MigrationDB Database Records Distribution (Updated)",
+      "type": "Pie Chart - Database statistics",
+      "url": "https://mdn.alipayobjects.com/one_clip/afts/img/VDuIQ7eMbJkAAAAATaAAAAgAoEACAQFr/original",
+      "description": "Updated distribution of records across all database tables after bulk data generation",
+      "insights": "Analytics Events dominate (1013 records), Customers (502), Products (104), Users (103), Config Settings (54)",
+      "dataPoints": "11 tables with 1789 total records",
+      "generated": "2025-08-05 04:15:00",
+      "category": "Database Analytics"
+    }
+  ],
+  "lastUpdated": "2025-08-05 04:15:00",
+  "totalCharts": 5
+} 
